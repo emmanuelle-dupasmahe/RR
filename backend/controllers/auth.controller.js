@@ -73,6 +73,11 @@ export const updateUserRole = async (req, res) => {
         const { id } = req.params;
         const { role } = req.body;
 
+        // Le dashboard ne fait que basculer entre "user" et "member"
+        if (!['user', 'member'].includes(role)) {
+            return res.status(400).json({ error: 'Rôle invalide' });
+        }
+
         const user = await User.findById(id);
         if (!user) return res.status(404).json({ error: 'Utilisateur non trouvé' });
 
