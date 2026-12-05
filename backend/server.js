@@ -16,6 +16,7 @@ import groupeSettingsRoutes from './routes/groupesettings.routes.js';
 import calendarRoutes from './routes/calendar.routes.js';
 import photoRoutes from './routes/photo.routes.js';
 import offreRoutes from './routes/offre.routes.js';
+import Offre from './models/offre.model.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,6 +37,11 @@ const corsOptions = {
 
 // Connexion BDD
 testConnection();
+
+// Donne une adresse (slug) aux offres qui n'en ont pas encore
+Offre.ensureSlugs().catch(err => {
+    console.error('Slugs des offres non générés (migration 2026-12-05_offres_pages.sql exécutée ?) :', err.message);
+});
 
 // Middlewares
 app.use(cors(corsOptions));

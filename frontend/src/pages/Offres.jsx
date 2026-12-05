@@ -3,12 +3,7 @@ import { useState, useEffect } from 'react';
 import { offreService, BASE_URL } from '../services/api';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-
-// Sépare "Option N°1 Concert Pop Rock" en { label: "Option N°1", titre: "Concert Pop Rock" }
-function splitTitre(titre = '') {
-    const match = titre.match(/^\s*(option\s*n\s*[°º]?\s*\d+)\s*[:\-–—.]?\s*(.+)$/i);
-    return match ? { label: match[1], titre: match[2] } : { label: null, titre };
-}
+import { splitTitre } from '../utils/offres';
 
 function Offres() {
     const [offres, setOffres] = useState([]);
@@ -67,7 +62,7 @@ function Offres() {
                                             </span>
                                         )}
                                         <h2 className="text-2xl md:text-[1.75rem] font-black uppercase text-black dark:text-white tracking-wide leading-[1.15] [text-wrap:balance]">
-                                            {titre}
+                                            <Link to={`/offres/${offre.slug || offre.id}`} className="no-underline text-inherit hover:text-[#e3181f] transition-colors">{titre}</Link>
                                         </h2>
                                         <div className="mt-5 inline-flex items-center gap-2 border border-[#e3181f]/40 bg-[#e3181f]/10 text-[#e3181f] px-4 py-1.5 rounded-full font-bold uppercase tracking-widest text-[0.7rem]">
                                             <span className="h-1.5 w-1.5 rounded-full bg-[#e3181f]"></span>
@@ -101,12 +96,20 @@ function Offres() {
                                         </div>
 
                                         <div className="mt-8 pt-6 border-t border-gray-200 dark:border-white/10">
-                                            <Link
-                                                to="/contact"
-                                                className="inline-block w-full text-center bg-black dark:bg-white text-white dark:text-black py-4 font-black uppercase tracking-widest rounded-lg transition-colors hover:bg-[#e3181f] dark:hover:bg-[#e3181f] hover:text-white"
-                                            >
-                                                Demander un devis
-                                            </Link>
+                                                                                        <div className="flex flex-col sm:flex-row gap-3">
+                                                <Link
+                                                    to={`/offres/${offre.slug || offre.id}`}
+                                                    className="flex-1 text-center bg-[#e3181f] text-white py-4 font-black uppercase tracking-widest rounded-lg transition-colors hover:bg-black dark:hover:bg-white dark:hover:text-black"
+                                                >
+                                                    Découvrir l'offre
+                                                </Link>
+                                                <Link
+                                                    to="/contact"
+                                                    className="flex-1 text-center bg-black dark:bg-white text-white dark:text-black py-4 font-black uppercase tracking-widest rounded-lg transition-colors hover:bg-[#e3181f] dark:hover:bg-[#e3181f] hover:text-white"
+                                                >
+                                                    Demander un devis
+                                                </Link>
+                                            </div>
                                         </div>
                                     </div>
 

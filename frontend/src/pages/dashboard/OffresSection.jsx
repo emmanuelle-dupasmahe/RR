@@ -1,7 +1,27 @@
 // pages/dashboard/OffresSection.jsx
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import OffreContenuManager from './OffreContenuManager';
+import { offrePublicUrl } from '../../utils/offres';
 
-// AJOUT DE requestConfirm dans les paramètres
+// Copie un texte dans le presse-papiers (avec repli pour les navigateurs sans Clipboard API)
+async function copyToClipboard(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(area);
+        return ok;
+    }
+}
+
 function OffresSection({ SectionTitle, offres, fetchOffres, offreService, inputClass, btnClass, BASE_URL, requestConfirm }) {
     const [editingId, setEditingId] = useState(null);
     const [titre, setTitre] = useState('');
@@ -10,6 +30,27 @@ function OffresSection({ SectionTitle, offres, fetchOffres, offreService, inputC
     const [file, setFile] = useState(null);
     const [isActive, setIsActive] = useState(true);
     const [existingImage, setExistingImage] = useState(null);
+    const [youtube, setYoutube] = useState('');
+    const [slug, setSlug] = useState('');
+    const [copiedId, setCopiedId] = useState(null);
+    const [contenuOffreId, setContenuOffreId] = useState(null);
+
+    const contenuOffre = offres.find(o => o.id === contenuOffreId);
+
+    const handleCopyLink = async (offre) => {
+        const ok = await copyToClipboard(offrePublicUrl(offre.slug || offre.id));
+        if (ok) {
+            setCopiedId(offre.id);
+            setTimeout(() => setCopiedId(current => (current === offre.id ? null : current)), 2000);
+        } else {
+            alert('Copie impossible, sélectionnez le lien à la main.');
+        }
+    };
+
+    const openContenu = (offreId) => {
+        setContenuOffreId(offreId);
+        setTimeout(() => document.getElementById('offre-contenu-manager')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    };
 
     const resetForm = () => {
         setEditingId(null);
@@ -19,6 +60,8 @@ function OffresSection({ SectionTitle, offres, fetchOffres, offreService, inputC
         setFile(null);
         setIsActive(true);
         setExistingImage(null);
+        setYoutube('');
+        setSlug('');
         const fileInput = document.getElementById('offre-image-upload');
         if (fileInput) fileInput.value = '';
     };
@@ -31,6 +74,8 @@ function OffresSection({ SectionTitle, offres, fetchOffres, offreService, inputC
         setIsActive(offre.is_active === 1);
         setFile(null);
         setExistingImage(offre.image_url);
+        setYoutube(offre.youtube_id ? `https://youtu.be/${offre.youtube_id}` : '');
+        setSlug(offre.slug || '');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -42,6 +87,8 @@ function OffresSection({ SectionTitle, offres, fetchOffres, offreService, inputC
         formData.append('description', description);
         formData.append('prix', prix);
         formData.append('is_active', isActive ? '1' : '0');
+        formData.append('youtube', youtube);
+        formData.append('slug', slug);
 
         if (file) {
             formData.append('image', file);
@@ -128,6 +175,39 @@ function OffresSection({ SectionTitle, offres, fetchOffres, offreService, inputC
                     />
                 </div>
 
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Teaser YouTube (facultatif)</label>
+                        <input
+                            type="text"
+                            value={youtube}
+                            onChange={(e) => setYoutube(e.target.value)}
+                            placeholder="Collez le lien de la vidéo YouTube"
+                            className={inputClass}
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
+                            Adresse de la page {editingId ? '' : '(laisser vide : créée depuis le titre)'}
+                        </label>
+                        <div className="flex items-stretch">
+                            <span className="flex items-center px-3 text-xs text-gray-500 bg-gray-100 dark:bg-white/5 border border-r-0 border-gray-300 dark:border-white/5 rounded-l-lg whitespace-nowrap">/offres/</span>
+                            <input
+                                type="text"
+                                value={slug}
+                                onChange={(e) => setSlug(e.target.value)}
+                                placeholder="concert-pop-rock"
+                                className={`${inputClass} rounded-l-none`}
+                            />
+                        </div>
+                        {editingId && (
+                            <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold uppercase mt-1 block">
+                                Attention : changer l'adresse rend inutilisables les liens déjà envoyés
+                            </span>
+                        )}
+                    </div>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                     <div>
                         <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
@@ -201,9 +281,40 @@ function OffresSection({ SectionTitle, offres, fetchOffres, offreService, inputC
                                         <h4 className="font-bold text-lg">{offre.titre}</h4>
                                         <span className="bg-[#e3181f]/10 text-[#e3181f] px-2 py-1 text-xs font-black rounded-md">{offre.prix || 'Sur devis'}</span>
                                     </div>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-6 flex-1 line-clamp-3">
+                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 flex-1 line-clamp-3">
                                         {offre.description}
                                     </p>
+
+                                    {/* LIEN À ENVOYER PAR MAIL */}
+                                    <div className="mb-4 p-3 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10">
+                                        <span className="block text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Lien à envoyer</span>
+                                        <a
+                                            href={offrePublicUrl(offre.slug || offre.id)}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="block text-xs text-[#e3181f] break-all hover:underline"
+                                        >
+                                            {offrePublicUrl(offre.slug || offre.id)}
+                                        </a>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleCopyLink(offre)}
+                                            className={`mt-2 w-full py-2 text-xs font-black uppercase tracking-widest rounded transition-colors ${copiedId === offre.id ? 'bg-green-600 text-white' : 'bg-[#e3181f] text-white hover:bg-red-700'}`}
+                                        >
+                                            {copiedId === offre.id ? '✓ Lien copié' : 'Copier le lien'}
+                                        </button>
+                                        {!offre.is_active && (
+                                            <span className="block text-[10px] text-red-500 font-bold uppercase mt-2">Offre désactivée : le lien affichera « offre indisponible »</span>
+                                        )}
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => openContenu(offre.id)}
+                                        className="mb-2 w-full border border-black dark:border-white text-black dark:text-white py-2 text-xs font-black uppercase tracking-widest rounded transition-colors hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black"
+                                    >
+                                        Photos & avis
+                                    </button>
 
                                     <div className="flex gap-2 mt-auto">
                                         <button
@@ -228,6 +339,22 @@ function OffresSection({ SectionTitle, offres, fetchOffres, offreService, inputC
                     </div>
                 )}
             </div>
+
+            {/* PHOTOS & AVIS DE L'OFFRE SÉLECTIONNÉE */}
+            {contenuOffre && (
+                <div id="offre-contenu-manager" className="scroll-mt-24">
+                    <OffreContenuManager
+                        key={contenuOffre.id}
+                        offre={contenuOffre}
+                        offreService={offreService}
+                        inputClass={inputClass}
+                        btnClass={btnClass}
+                        BASE_URL={BASE_URL}
+                        requestConfirm={requestConfirm}
+                        onClose={() => setContenuOffreId(null)}
+                    />
+                </div>
+            )}
         </section>
     );
 }

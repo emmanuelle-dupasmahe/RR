@@ -20,6 +20,7 @@ import MentionsLegales from './pages/MentionsLegales.jsx';
 import PolitiqueConfidentialite from './pages/PolitiqueConfidentialite.jsx';
 import Accessibilite from './pages/Accessibilite.jsx';
 import Offres from './pages/Offres.jsx';
+import OffreDetail from './pages/OffreDetail.jsx';
 
 function App() {
   const { loading } = useAuth();
@@ -34,6 +35,7 @@ function App() {
         <Route path="/legroupe" element={<Legroupe />} />
         <Route path="/medias" element={<Medias />} />
         <Route path="/offres" element={<Offres />} />
+        <Route path="/offres/:slug" element={<OffreDetail />} />
         <Route path="/contact" element={<Contact />} />
 
         {/* Déclaration des nouvelles routes légales */}

@@ -160,5 +160,14 @@ export const offreService = {
     getAll: (activeOnly = false) => fetchAPI(`/offres${activeOnly ? '?active=true' : ''}`),
     create: (formData) => fetchAPI('/offres', { method: 'POST', body: formData }),
     update: (id, formData) => fetchAPI(`/offres/${id}`, { method: 'PUT', body: formData }),
-    delete: (id) => fetchAPI(`/offres/${id}`, { method: 'DELETE' })
+    delete: (id) => fetchAPI(`/offres/${id}`, { method: 'DELETE' }),
+    // Page publique d'une offre (par son adresse / slug)
+    getPage: (slug) => fetchAPI(`/offres/page/${encodeURIComponent(slug)}`),
+    // Dashboard : photos et avis d'une offre
+    getContenu: (id) => fetchAPI(`/offres/${id}/contenu`),
+    addPhotos: (id, formData) => fetchAPI(`/offres/${id}/photos`, { method: 'POST', body: formData }),
+    deletePhoto: (photoId) => fetchAPI(`/offres/photos/${photoId}`, { method: 'DELETE' }),
+    addAvis: (id, avis) => fetchAPI(`/offres/${id}/avis`, { method: 'POST', body: JSON.stringify(avis) }),
+    updateAvis: (avisId, avis) => fetchAPI(`/offres/avis/${avisId}`, { method: 'PUT', body: JSON.stringify(avis) }),
+    deleteAvis: (avisId) => fetchAPI(`/offres/avis/${avisId}`, { method: 'DELETE' })
 };
