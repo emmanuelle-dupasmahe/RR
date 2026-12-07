@@ -173,7 +173,7 @@ function OffreDetail() {
                                 {offre.description?.trim()}
                             </p>
                             <Link
-                                to="/contact"
+                                to={`/contact?offre=${canonicalSlug}#devis`}
                                 className="mt-8 inline-block w-full text-center bg-[#e3181f] text-white py-4 font-black uppercase tracking-widest rounded-lg transition-colors hover:bg-black dark:hover:bg-white dark:hover:text-black"
                             >
                                 Demander un devis
@@ -238,7 +238,7 @@ function OffreDetail() {
                             Parlez-nous de votre événement, on vous répond rapidement.
                         </p>
                         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                            <Link to="/contact" className="bg-[#e3181f] text-white px-8 py-4 font-black uppercase tracking-widest rounded-lg transition-colors hover:bg-black dark:hover:bg-white dark:hover:text-black">
+                            <Link to={`/contact?offre=${canonicalSlug}#devis`} className="bg-[#e3181f] text-white px-8 py-4 font-black uppercase tracking-widest rounded-lg transition-colors hover:bg-black dark:hover:bg-white dark:hover:text-black">
                                 Demander un devis
                             </Link>
                             <Link to="/offres" className="bg-black dark:bg-white text-white dark:text-black px-8 py-4 font-black uppercase tracking-widest rounded-lg transition-colors hover:bg-[#e3181f] dark:hover:bg-[#e3181f] hover:text-white">

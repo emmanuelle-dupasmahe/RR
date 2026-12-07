@@ -12,6 +12,7 @@ import MessagesSection from './dashboard/MessagesSection';
 
 import PhotosSection from './dashboard/PhotosSection';
 import OffresSection from './dashboard/OffresSection';
+import DevisSection from './dashboard/DevisSection';
 import {
     concertService,
     repetitionService,
@@ -570,6 +571,7 @@ function Dashboard() {
                             { id: 'videos', label: 'Vidéos' },
                             { id: 'photos', label: 'Galerie Photos' },
                             { id: 'offres', label: 'Nos Offres' },
+                            { id: 'devis', label: 'Demandes de devis' },
                             { id: 'groupe', label: 'Le Groupe' },
                             { id: 'design', label: 'Hero' },
                             { id: 'membres', label: 'Musiciens' },
@@ -786,6 +788,11 @@ function Dashboard() {
                             BASE_URL={BASE_URL}
                             requestConfirm={requestConfirm}
                         />
+                    )}
+
+                    {/* DEMANDES DE DEVIS */}
+                    {activeSection === 'devis' && (
+                        <DevisSection SectionTitle={SectionTitle} requestConfirm={requestConfirm} />
                     )}
 
                 </main>

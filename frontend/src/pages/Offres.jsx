@@ -104,7 +104,7 @@ function Offres() {
                                                     Découvrir l'offre
                                                 </Link>
                                                 <Link
-                                                    to="/contact"
+                                                    to={`/contact?offre=${offre.slug || offre.id}#devis`}
                                                     className="flex-1 text-center bg-black dark:bg-white text-white dark:text-black py-4 font-black uppercase tracking-widest rounded-lg transition-colors hover:bg-[#e3181f] dark:hover:bg-[#e3181f] hover:text-white"
                                                 >
                                                     Demander un devis

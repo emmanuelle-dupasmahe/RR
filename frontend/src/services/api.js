@@ -171,3 +171,13 @@ export const offreService = {
     updateAvis: (avisId, avis) => fetchAPI(`/offres/avis/${avisId}`, { method: 'PUT', body: JSON.stringify(avis) }),
     deleteAvis: (avisId) => fetchAPI(`/offres/avis/${avisId}`, { method: 'DELETE' })
 };
+
+// --- SERVICES DEMANDES DE DEVIS ---
+export const devisService = {
+    // Public : aucune connexion nécessaire
+    create: (demande) => fetchAPI('/devis', { method: 'POST', body: JSON.stringify(demande) }),
+    // Dashboard
+    getAll: () => fetchAPI('/devis'),
+    setTraitee: (id, traitee) => fetchAPI(`/devis/${id}`, { method: 'PUT', body: JSON.stringify({ traitee }) }),
+    delete: (id) => fetchAPI(`/devis/${id}`, { method: 'DELETE' })
+};

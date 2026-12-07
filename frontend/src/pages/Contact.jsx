@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth.js';
 import { guestbookService, memberService } from '../services/api';
+import DevisForm from '../components/DevisForm';
 import { Helmet } from 'react-helmet-async';
 import { mediaUrl, publicAssetUrl } from '../utils/urls.js';
 
@@ -105,7 +106,7 @@ function Contact() {
         <>
             <Helmet>
                 <title>Reservoir Rock | Contact</title>
-                <meta name="description" content="Reservoir Rock, page de contact pour envoyer un message privé au groupe." />
+                <meta name="description" content="Contactez Reservoir Rock et demandez un devis pour votre concert, sans inscription." />
                 <link rel="canonical" href="https://resrock.fr/contact" />
             </Helmet>
 
@@ -116,7 +117,7 @@ function Contact() {
                         Contact
                     </h1>
                     <p className="text-primary font-black tracking-[5px] uppercase text-sm">
-                        Envoyez un message privé au groupe
+                        Demandez votre devis
                     </p>
                 </div>
 
@@ -130,19 +131,12 @@ function Contact() {
                     </div>
 
                     <div className="max-w-[800px] mx-auto">
-                        {!isAuthenticated ? (
-                            <div className="mb-12 text-center p-8 border border-dashed border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#111] rounded-xl">
-                                <p className="text-sm font-bold uppercase tracking-widest text-black dark:text-white mb-4">
-                                    Demande de Booking & Devis
-                                </p>
-                                <a href="tel:+33609978124" className="text-2xl font-black text-primary hover:text-black dark:hover:text-white transition-colors block mb-6">
-                                    06 09 97 81 24
-                                </a>
-                                <p className="italic text-gray-500 dark:text-[#666] text-xs">
-                                    Connectez-vous pour utiliser notre messagerie privée.
-                                </p>
-                            </div>
-                        ) : (
+                        <DevisForm />
+
+                        {/* Message privé au groupe : réservé aux inscrits (arrive dans le livre d'or du dashboard) */}
+                        {isAuthenticated && (
+                            <>
+                            <h2 className="text-lg font-black uppercase text-black dark:text-white mb-4 text-center">Message privé au groupe</h2>
                             <form onSubmit={handleSubmit} className="mb-12 p-[2px] rounded-xl bg-gray-200 dark:bg-gradient-to-r dark:from-primary dark:to-black">
                                 <div className="bg-white dark:bg-[#0a0a0a] p-4 md:p-6 rounded-[10px]">
                                     {status.text && (
@@ -170,6 +164,7 @@ function Contact() {
                                     </div>
                                 </div>
                             </form>
+                            </>
                         )}
                     </div>
                 </div>

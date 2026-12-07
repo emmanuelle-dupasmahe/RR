@@ -16,12 +16,17 @@ import groupeSettingsRoutes from './routes/groupesettings.routes.js';
 import calendarRoutes from './routes/calendar.routes.js';
 import photoRoutes from './routes/photo.routes.js';
 import offreRoutes from './routes/offre.routes.js';
+import devisRoutes from './routes/devis.routes.js';
 import Offre from './models/offre.model.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+
+// Le site passe par Apache (ou le proxy Vite en local) : req.ip doit être l'IP du visiteur,
+// lue dans X-Forwarded-For, et non celle du proxy local (utile à la limite anti-spam).
+app.set('trust proxy', 'loopback');
 const PORT = process.env.PORT || 5000;
 const HOST = process.env.HOST || '0.0.0.0';
 
@@ -72,6 +77,7 @@ app.use('/api/groupesettings', groupeSettingsRoutes);
 app.use('/api/calendar', calendarRoutes);
 app.use('/api/photos', photoRoutes);
 app.use('/api/offres', offreRoutes);
+app.use('/api/devis', devisRoutes);
 
 // Frontend build (static + SPA fallback)
 const frontendDistPath = path.join(__dirname, '../frontend/dist');
