@@ -2,6 +2,7 @@
 import Devis from '../models/devis.model.js';
 import Offre from '../models/offre.model.js';
 import { sendDevisMail } from '../services/mail.service.js';
+import { TYPES_ETABLISSEMENT, CADRES, DUREES, JAUGES, pick } from '../utils/devis.options.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -17,17 +18,22 @@ export const createDemande = async (req, res) => {
             return res.status(201).json({ message: 'Demande envoyée' });
         }
 
-        const nom = clean(req.body.nom);
-        const email = clean(req.body.email);
-        const telephone = clean(req.body.telephone);
-        const lieu = clean(req.body.lieu);
-        const message = clean(req.body.message);
-        const date_evenement = clean(req.body.date_evenement);
+        const b = req.body;
+        const nom = clean(b.nom);
+        const email = clean(b.email);
+        const date_evenement = clean(b.date_evenement);
 
-        if (!nom || !email || !message) {
-            return res.status(400).json({ error: 'Le nom, l\'e-mail et le message sont obligatoires.' });
+        // Champs texte facultatifs et leur longueur maximale
+        const textes = {
+            telephone: 30, type_autre: 100, etablissement: 150, fonction: 100,
+            adresse: 255, code_postal_ville: 150, lieu: 150, message: 5000
+        };
+
+        // Seuls le nom et l'e-mail sont obligatoires : il faut pouvoir répondre au client
+        if (!nom || !email) {
+            return res.status(400).json({ error: 'Le nom et l\'e-mail sont obligatoires.' });
         }
-        if (nom.length > 100 || email.length > 150 || telephone.length > 30 || lieu.length > 150 || message.length > 5000) {
+        if (nom.length > 100 || email.length > 150 || Object.entries(textes).some(([k, max]) => clean(b[k]).length > max)) {
             return res.status(400).json({ error: 'Un des champs est trop long.' });
         }
         if (!EMAIL_RE.test(email)) {
@@ -48,12 +54,18 @@ export const createDemande = async (req, res) => {
         const demande = {
             nom,
             email,
-            telephone: telephone || null,
+            ...Object.fromEntries(Object.keys(textes).map(k => [k, clean(b[k]) || null])),
+            type_etablissement: pick(TYPES_ETABLISSEMENT, b.type_etablissement),
+            cadre: pick(CADRES, b.cadre),
+            duree: pick(DUREES, b.duree),
+            jauge: pick(JAUGES, b.jauge),
+            fournir_son: b.fournir_son === true || b.fournir_son === 1 ? 1 : 0,
+            fournir_light: b.fournir_light === true || b.fournir_light === 1 ? 1 : 0,
             offre_id: offre ? offre.id : null,
-            date_evenement: date_evenement || null,
-            lieu: lieu || null,
-            message
+            date_evenement: date_evenement || null
         };
+        // « Si autre, préciser » n'a de sens qu'avec le type « Autre »
+        if (demande.type_etablissement !== 'autre') demande.type_autre = null;
         const id = await Devis.create(demande);
 
         // La demande est enregistrée : un e-mail en échec ne doit pas faire échouer l'envoi du visiteur

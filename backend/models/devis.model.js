@@ -13,11 +13,18 @@ class Devis {
         return rows;
     }
 
-    static async create({ nom, email, telephone, offre_id, date_evenement, lieu, message }) {
+    static COLONNES = [
+        'nom', 'email', 'telephone',
+        'type_etablissement', 'type_autre', 'etablissement', 'fonction', 'adresse', 'code_postal_ville',
+        'offre_id', 'date_evenement', 'lieu', 'cadre', 'duree', 'jauge', 'fournir_son', 'fournir_light',
+        'message'
+    ];
+
+    static async create(demande) {
+        const cols = Devis.COLONNES;
         const [result] = await db.query(
-            `INSERT INTO demandes_devis (nom, email, telephone, offre_id, date_evenement, lieu, message)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [nom, email, telephone, offre_id, date_evenement, lieu, message]
+            `INSERT INTO demandes_devis (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
+            cols.map(c => demande[c] ?? null)
         );
         return result.insertId;
     }

@@ -1,6 +1,11 @@
 // pages/dashboard/DevisSection.jsx — demandes de devis envoyées depuis la page Contact
 import { useState, useEffect, useCallback } from 'react';
 import { devisService } from '../../services/api';
+import { TYPES_ETABLISSEMENT, CADRES, DUREES, JAUGES } from '../../utils/devisOptions';
+
+const Info = ({ label, children }) => (
+    <div><dt className="inline font-bold">{label} : </dt><dd className="inline m-0">{children}</dd></div>
+);
 
 const formatDateTime = (value) => new Date(value).toLocaleString('fr-FR', {
     timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
@@ -102,14 +107,22 @@ function DevisSection({ SectionTitle, requestConfirm }) {
                             </div>
 
                             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm m-0 mb-4">
-                                <div><dt className="inline font-bold">E-mail : </dt><dd className="inline m-0"><a href={`mailto:${d.email}`} className="text-[#e3181f] hover:underline break-all">{d.email}</a></dd></div>
-                                {d.telephone && <div><dt className="inline font-bold">Téléphone : </dt><dd className="inline m-0"><a href={`tel:${d.telephone.replace(/\s/g, '')}`} className="text-[#e3181f] hover:underline">{d.telephone}</a></dd></div>}
-                                <div><dt className="inline font-bold">Offre : </dt><dd className="inline m-0">{d.offre_titre ? d.offre_titre.replace(/\s+/g, ' ').trim() : 'Non précisée'}</dd></div>
-                                {d.date_evenement && <div><dt className="inline font-bold">Date : </dt><dd className="inline m-0">{formatEventDate(d.date_evenement)}</dd></div>}
-                                {d.lieu && <div><dt className="inline font-bold">Lieu : </dt><dd className="inline m-0">{d.lieu}</dd></div>}
+                                <Info label="E-mail"><a href={`mailto:${d.email}`} className="text-[#e3181f] hover:underline break-all">{d.email}</a></Info>
+                                {d.telephone && <Info label="Téléphone"><a href={`tel:${d.telephone.replace(/\s/g, '')}`} className="text-[#e3181f] hover:underline">{d.telephone}</a></Info>}
+                                {d.type_etablissement && <Info label="Type">{d.type_etablissement === 'autre' && d.type_autre ? `Autre : ${d.type_autre}` : TYPES_ETABLISSEMENT[d.type_etablissement]}</Info>}
+                                {d.etablissement && <Info label="Établissement">{d.etablissement}</Info>}
+                                {d.fonction && <Info label="Fonction">{d.fonction}</Info>}
+                                {(d.adresse || d.code_postal_ville) && <Info label="Adresse">{[d.adresse, d.code_postal_ville].filter(Boolean).join(', ')}</Info>}
+                                <Info label="Formule">{d.offre_titre ? d.offre_titre.replace(/\s+/g, ' ').trim() : 'Non précisée'}</Info>
+                                {d.date_evenement && <Info label="Date">{formatEventDate(d.date_evenement)}</Info>}
+                                {d.lieu && <Info label="Lieu">{d.lieu}</Info>}
+                                {d.cadre && <Info label="Cadre">{CADRES[d.cadre]}</Info>}
+                                {d.duree && <Info label="Durée">{DUREES[d.duree]}</Info>}
+                                {d.jauge && <Info label="Jauge">{JAUGES[d.jauge]}</Info>}
+                                {(d.fournir_son || d.fournir_light) ? <Info label="Équipement à fournir">{[d.fournir_son && 'Son', d.fournir_light && 'Light show'].filter(Boolean).join(' + ')}</Info> : null}
                             </dl>
 
-                            <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line bg-gray-50 dark:bg-white/5 rounded-lg p-4 m-0 mb-4">{d.message}</p>
+                            {d.message && <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line bg-gray-50 dark:bg-white/5 rounded-lg p-4 m-0 mb-4">{d.message}</p>}
 
                             <div className="flex flex-wrap gap-2">
                                 <a
